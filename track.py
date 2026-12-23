@@ -20,7 +20,8 @@ VEHICLE_CLASSES = {2: "car", 5: "bus", 7: "truck"}
 
 
 def probe_fps(video_path, fallback):
-    """The video's frame rate from ffprobe. OpenCV can misread rates like 30000/1001 as 30000."""
+    """The video's frame rate from ffprobe. OpenCV can misread rates like 30000/1001 as 30000, so without
+    ffprobe an unlikely rate is measured from when the frames are shown."""
     try:
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video_path],
@@ -32,7 +33,13 @@ def probe_fps(video_path, fallback):
             return fps
     except (OSError, ValueError, subprocess.CalledProcessError):
         pass
-    return fallback if 1 <= fallback <= 240 else 30.0
+    if 1 <= fallback <= 240:
+        return fallback
+    cap, times = cv2.VideoCapture(video_path), []
+    while len(times) < 600 and cap.grab():
+        times.append(cap.get(cv2.CAP_PROP_POS_MSEC))
+    cap.release()
+    return (len(times) - 1) * 1000 / (times[-1] - times[0]) if len(times) > 1 and times[-1] > times[0] else 30.0
 
 
 def track_video(video_path, tracks_path, model_name="yolov8l.pt", max_frames=None, log_every=50):
