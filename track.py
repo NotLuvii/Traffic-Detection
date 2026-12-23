@@ -80,7 +80,9 @@ def track_video(video_path, tracks_path, model_name="yolov8l.pt", max_frames=Non
             if track_id not in tracked_vehicles:
                 tracked_vehicles.add(track_id)
                 vehicle_count[vehicle_type] += 1
-            shown.append({"id": str(track_id), "cls": vehicle_type, "box": [x1, y1, x2, y2]})
+            shown.append({"id": str(track_id), "cls": vehicle_type, "box": [x1, y1, x2, y2],
+                          # False while the tracker is only predicting where a hidden vehicle would be.
+                          "seen": track.time_since_update == 0})
 
         frames.append({"tracks": shown, "counts": dict(vehicle_count)})
         if log_every and len(frames) % log_every == 0:

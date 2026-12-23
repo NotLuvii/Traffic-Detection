@@ -4,28 +4,29 @@ Counts the cars, buses and trucks in a traffic video and writes an annotated cop
 vehicles (COCO classes car, bus and truck), DeepSORT follows each one from frame to frame, and every
 confirmed track ID is counted once, under the type it was first confirmed with.
 
-> **Redesign, October 2026** (branch `redesign-2026`): a new overlay and a split pipeline. Detection,
-> tracking and counting are unchanged.
-> - `track.py` detects, tracks and counts, and saves every frame's tracks and running totals to a JSON
->   file, so the overlay can be redrawn without detecting again.
-> - `overlay.py` draws thin rounded boxes and small labels in one colour (#d4ff3a), keeps labels from
->   covering one another (a label that would is left out; its box stays), and shows the totals in a
->   panel at the top left.
-> - `render.py` draws the overlay from a tracks file and writes H.264 with ffmpeg, at the source's
->   resolution.
-> - `app.py` runs both. It no longer opens a window unless you pass `--show`.
-> - The frame rate is read with ffprobe: OpenCV reads rates like 30000/1001 as 30000.
+Then it opens a report: the video with a box on each vehicle, the totals as they grow, a line for how long
+each vehicle was in view, and a log with a picture of every one. Choose a vehicle in the log to see it.
+
+Counting this way makes mistakes, so the log says where to look for them. It flags a vehicle that may have
+been counted twice, one that mostly looked like another type, and one seen for under half a second. The
+totals stay as counted.
+
+- `track.py` detects, tracks and counts, and saves every frame's tracks and running totals to a JSON file.
+- `report.py` turns that file into the page (`report_page/` is its HTML, CSS and JavaScript). It needs no
+  server, and rebuilding it doesn't detect again.
+- `render.py` and `overlay.py` write an annotated copy of the video, if you ask for one.
 
 ## Run it
 
 ```
 pip install ultralytics deep-sort-realtime pillow "setuptools<81"
-python app.py --input traffic.mp4 --output output_traffic.mp4 --tracks tracks.json
-python render.py traffic.mp4 tracks.json output_traffic.mp4   # redraw the overlay only
-python -m pytest tests                                           # the overlay's tests, no model needed
+python app.py --input traffic.mp4                      # count, then open the report
+python report.py traffic.mp4 tracks.json               # rebuild the report only
+python app.py --input traffic.mp4 --output copy.mp4    # also write an annotated video (needs ffmpeg)
+python -m pytest tests                                 # no model needed; one test needs ffmpeg
 ```
 
-Needs ffmpeg on the PATH. YOLOv8l weights (`yolov8l.pt`) are in the repo.
+YOLOv8l weights (`yolov8l.pt`) are in the repo. If a recent PyTorch refuses to load the tracker's own weights (`Weights only load failed`), install an older one (`pip install "torch<2.6"`), or load them once with `weights_only=False` and save them again. The page's typeface is Overpass (SIL Open Font License 1.1).
 
 ## Sample footage
 

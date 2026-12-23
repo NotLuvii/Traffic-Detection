@@ -1,0 +1,62 @@
+/* Overpass is drawn from the lettering on highway signs, and so is the panel of totals. */
+@font-face { font-family: Overpass; src: url(overpass.woff2) format("woff2"); font-weight: 100 900; }
+:root {
+  --page: #dfe4e6; --sheet: #f3f5f6; --ink: #14201d; --soft: #4b5a56; --line: #c3cbcc;
+  --sign: #005c46; --car: #ffc72c; --bus: #58b7ff; --truck: #ff7a59;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 450 1rem/1.45 Overpass, "Highway Gothic", Arial, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; padding: 1.1rem 1.5rem 0.9rem; }
+h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.015em; }
+#about { margin: 0; color: var(--soft); }
+a { color: inherit; text-underline-offset: 0.2em; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 23.5rem; grid-template-rows: auto minmax(0, 1fr); gap: 1rem 1.25rem; padding: 0 1.5rem 1.25rem; height: calc(100dvh - 4.4rem); min-height: 40rem; }
+.watch { grid-row: 1 / 3; min-height: 0; display: flex; flex-direction: column; }
+.screen { position: relative; flex: 1 1 auto; min-height: 0; background: #0b1110; border-radius: 0.4rem; overflow: hidden; }
+video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+canvas { pointer-events: none; }
+.controls { display: flex; align-items: center; gap: 1.25rem; padding: 0.8rem 0 0.6rem; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#play { min-width: 6.5rem; padding: 0.6rem 1.2rem 0.5rem; border: 0; border-radius: 0.4rem; background: var(--ink); color: #fff; font-weight: 700; }
+#play:hover { background: var(--sign); }
+#view { color: var(--soft); }
+.lanes { position: relative; height: 6.5rem; }
+.lanes svg { width: 100%; height: 100%; display: block; background: #26332f; border-radius: 0.4rem; }
+.lanes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lanes:focus-within svg { outline: 3px solid var(--sign); outline-offset: 2px; }
+.lanes-note { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--soft); }
+.sign { background: var(--sign); color: #fff; border-radius: 0.9rem; padding: 0.35rem; }
+.sign dl { margin: 0; display: grid; grid-template-columns: 1.25fr 1fr 1fr; border: 3px solid #fff; border-radius: 0.65rem; padding: 0.9rem 1.1rem 0.6rem; }
+.sign dt { display: flex; align-items: center; gap: 0.45rem; font-size: 1.1rem; font-weight: 650; }
+.sign dt::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); }
+.sign dd { margin: 0; font-size: 3.6rem; line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+[data-cls="car"] { --c: var(--car); } [data-cls="bus"] { --c: var(--bus); } [data-cls="truck"] { --c: var(--truck); }
+.log { min-height: 0; display: flex; flex-direction: column; background: var(--sheet); border-radius: 0.4rem; overflow: hidden; }
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.65rem; border-bottom: 1px solid var(--line); }
+h2 { margin: 0; font-size: 1.1rem; font-weight: 750; }
+#only { border: 1.5px solid var(--ink); border-radius: 2rem; background: none; padding: 0.25rem 0.8rem 0.15rem; font-size: 0.9rem; font-weight: 600; }
+#only[aria-pressed="true"] { background: var(--ink); color: #fff; }
+#only[hidden] { display: none; }
+#log { list-style: none; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; flex: 1; }
+#log li + li { border-top: 1px solid var(--line); }
+#log button { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: 0 0.85rem; align-items: center; width: 100%; padding: 0.5rem 1rem; border: 0; background: none; text-align: left; }
+#log button:hover, #log button[aria-current="true"] { background: #fff; }
+#log button[aria-current="true"] { box-shadow: inset 5px 0 0 var(--c); }
+#log img { width: 4.5rem; height: 3rem; object-fit: cover; border-radius: 0.2rem; background: #b4bdbd; display: block; }
+#log strong { display: block; font-weight: 750; line-height: 1.25; }
+#log span { display: block; font-size: 0.92rem; line-height: 1.3; color: var(--soft); }
+#log .why { color: #8a3208; font-weight: 600; }
+#log time { font-variant-numeric: tabular-nums; align-self: start; padding-top: 0.15rem; }
+#empty { margin: 0; padding: 1.25rem 1rem; color: var(--soft); }
+#empty[hidden] { display: none; }
+:focus-visible { outline: 3px solid var(--sign); outline-offset: 2px; }
+#log :focus-visible { outline-offset: -3px; }
+@media (max-width: 62rem) {
+  main { display: flex; flex-direction: column; height: auto; min-height: 0; padding: 0 1rem 1.25rem; }
+  header { padding: 1rem 1rem 0.75rem; }
+  .screen { flex: none; aspect-ratio: 16 / 9; }
+  .watch { display: contents; }
+  .sign { order: 1; } .controls { order: 2; padding: 0; } .lanes { order: 3; height: 5rem; flex: none; } .lanes-note { order: 4; margin: -0.6rem 0 0; } .log { order: 5; }
+  #log { max-height: 26rem; }
+  .sign dd { font-size: 2.6rem; }
+}
